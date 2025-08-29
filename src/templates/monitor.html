@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mafia Game Real-time Monitor</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #1a1a1a;
+            color: #00ff00;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background-color: #000;
+            padding: 15px;
+            border-bottom: 2px solid #00ff00;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ff00;
+        }
+
+        .game-info {
+            font-size: 14px;
+            color: #ffff00;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 250px 1fr 300px;
+            grid-template-rows: 1fr;
+            height: 100vh;
+            margin-top: 70px;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .sidebar {
+            background-color: #2a2a2a;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .main-chat {
+            background-color: #1e1e1e;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .events-panel {
+            background-color: #2a2a2a;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            color: #ffff00;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ffff00;
+            padding-bottom: 5px;
+        }
+
+        .player-item {
+            margin-bottom: 10px;
+            padding: 8px;
+            background-color: #3a3a3a;
+            border-radius: 3px;
+            border-left: 3px solid #00ff00;
+        }
+
+        .player-id {
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .player-role {
+            color: #ff9900;
+            font-size: 12px;
+        }
+
+        .player-status {
+            color: #90ee90;
+            font-size: 12px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 4px solid;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .message-player {
+            border-left-color: #00ff00;
+            background-color: #0a2a0a;
+        }
+
+        .message-thinking {
+            border-left-color: #ffaa00;
+            background-color: #2a1a0a;
+        }
+
+        .message-debug {
+            border-left-color: #00ffff;
+            background-color: #0a1a2a;
+            color: #00ffff;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .message-system {
+            border-left-color: #ffff00;
+            background-color: #2a2a0a;
+            color: #ffff00;
+        }
+
+        .message-vote {
+            border-left-color: #ff6666;
+            background-color: #2a0a0a;
+            color: #ff6666;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .message-content {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .timestamp {
+            color: #888;
+            font-size: 11px;
+        }
+
+        .event-item {
+            margin-bottom: 8px;
+            padding: 8px;
+            background-color: #3a3a3a;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .event-timestamp {
+            color: #888;
+            font-size: 10px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .status-connected {
+            background-color: #00ff00;
+        }
+
+        .status-disconnected {
+            background-color: #ff0000;
+        }
+
+        .scroll-bottom {
+            position: sticky;
+            bottom: 10px;
+            text-align: center;
+        }
+
+        .scroll-button {
+            background-color: #00ff00;
+            color: #000;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .auto-scroll {
+            background-color: #ffff00;
+            color: #000;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .phase-info {
+            color: #ff9900;
+            font-weight: bold;
+        }
+
+        .day-info {
+            color: #00ffff;
+        }
+
+        .stats {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #1a1a1a;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 200px 1fr 250px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto 1fr;
+            }
+            
+            .sidebar, .events-panel {
+                max-height: 200px;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">🎭 Mafia Game Real-time Monitor</div>
+        <div class="game-info">
+            <span class="phase-info" id="current-phase">Waiting</span> | 
+            <span class="day-info" id="current-day">Day 0</span> | 
+            <span id="game-id">No Game</span>
+        </div>
+        <div class="connection-status">
+            <span class="status-indicator" id="connection-indicator"></span>
+            <span id="connection-text">Connecting...</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Players Sidebar -->
+        <div class="sidebar">
+            <div class="section-title">Players</div>
+            <div id="players-list">
+                <div class="loading">Waiting for players...</div>
+            </div>
+            
+            <div class="stats">
+                <div class="section-title">Game Stats</div>
+                <div class="stats-row">
+                    <span>Messages:</span>
+                    <span id="message-count">0</span>
+                </div>
+                <div class="stats-row">
+                    <span>Votes:</span>
+                    <span id="vote-count">0</span>
+                </div>
+                <div class="stats-row">
+                    <span>Events:</span>
+                    <span id="event-count">0</span>
+                </div>
+                <div class="stats-row">
+                    <span>Duration:</span>
+                    <span id="game-duration">00:00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="main-chat">
+            <div id="messages-container">
+                <div class="loading">Waiting for game to start...</div>
+            </div>
+            
+            <div class="scroll-bottom">
+                <button class="scroll-button auto-scroll" id="auto-scroll-btn" onclick="toggleAutoScroll()">
+                    Auto Scroll: ON
+                </button>
+                <button class="scroll-button" onclick="scrollToBottom()">Scroll to Bottom</button>
+            </div>
+        </div>
+
+        <!-- Events Panel -->
+        <div class="events-panel">
+            <div class="section-title">System Events</div>
+            <div id="events-list">
+                <div class="loading">No events yet...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Socket.IO connection
+        const socket = io();
+        
+        // Auto-scroll state
+        let autoScroll = true;
+        let gameStartTime = null;
+        
+        // Connection handling
+        socket.on('connect', function() {
+            updateConnectionStatus(true);
+            console.log('Connected to server');
+        });
+        
+        socket.on('disconnect', function() {
+            updateConnectionStatus(false);
+            console.log('Disconnected from server');
+        });
+        
+        // Game state updates
+        socket.on('game_state_update', function(gameState) {
+            console.log('Received game state:', gameState);
+            updateGameInfo(gameState);
+            updatePlayersList(gameState.players);
+            updateMessages(gameState.messages, gameState.system_events, gameState.votes);
+            updateStats(gameState);
+        });
+        
+        // Real-time game updates
+        socket.on('game_update', function(update) {
+            console.log('Game update:', update);
+            handleGameUpdate(update);
+        });
+        
+        function updateConnectionStatus(connected) {
+            const indicator = document.getElementById('connection-indicator');
+            const text = document.getElementById('connection-text');
+            
+            if (connected) {
+                indicator.className = 'status-indicator status-connected';
+                text.textContent = 'Connected';
+            } else {
+                indicator.className = 'status-indicator status-disconnected';
+                text.textContent = 'Disconnected';
+            }
+        }
+        
+        function updateGameInfo(gameState) {
+            document.getElementById('current-phase').textContent = gameState.phase || 'Unknown';
+            document.getElementById('current-day').textContent = `Day ${gameState.day_number || 0}`;
+            document.getElementById('game-id').textContent = gameState.game_id || 'No Game';
+            
+            if (gameState.start_time) {
+                gameStartTime = new Date(gameState.start_time);
+            }
+        }
+        
+        function updatePlayersList(players) {
+            const container = document.getElementById('players-list');
+            
+            if (!players || Object.keys(players).length === 0) {
+                container.innerHTML = '<div class="loading">Waiting for players...</div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            Object.entries(players).forEach(([playerId, playerInfo]) => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'player-item';
+                playerDiv.innerHTML = `
+                    <div class="player-id">Player ${playerId}</div>
+                    <div class="player-role">${playerInfo.role || 'Unknown'} (${playerInfo.team || 'Unknown'})</div>
+                    <div class="player-status">Status: ${playerInfo.status || 'Unknown'}</div>
+                `;
+                container.appendChild(playerDiv);
+            });
+        }
+        
+        function updateMessages(messages, systemEvents, votes) {
+            const container = document.getElementById('messages-container');
+            container.innerHTML = '';
+            
+            // Combine all events with timestamps
+            const allEvents = [];
+            
+            if (messages) {
+                messages.forEach(msg => allEvents.push({...msg, category: 'message'}));
+            }
+            
+            if (systemEvents) {
+                systemEvents.forEach(event => allEvents.push({...event, category: 'system'}));
+            }
+            
+            if (votes) {
+                votes.forEach(vote => allEvents.push({...vote, category: 'vote'}));
+            }
+            
+            // Sort by timestamp
+            allEvents.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            if (allEvents.length === 0) {
+                container.innerHTML = '<div class="loading">Waiting for game to start...</div>';
+                return;
+            }
+            
+            allEvents.forEach(event => {
+                const messageDiv = createMessageElement(event);
+                container.appendChild(messageDiv);
+            });
+            
+            if (autoScroll) {
+                scrollToBottom();
+            }
+        }
+        
+        function createMessageElement(event) {
+            const messageDiv = document.createElement('div');
+            
+            let className = 'message ';
+            if (event.category === 'message') {
+                // Check if this is thinking analysis
+                const isThinking = event.metadata && event.metadata.is_thinking;
+                const isDebug = event.metadata && event.metadata.is_debug;
+                
+                if (isDebug) {
+                    className += 'message-debug';
+                } else if (isThinking) {
+                    className += 'message-thinking';
+                } else {
+                    className += 'message-player';
+                }
+            } else if (event.category === 'system') {
+                className += 'message-system';
+            } else if (event.category === 'vote') {
+                className += 'message-vote';
+            }
+            
+            messageDiv.className = className;
+            
+            const timestamp = new Date(event.timestamp).toLocaleTimeString();
+            let header = `<span class="timestamp">${timestamp}</span>`;
+            
+            if (event.player_id !== null && event.player_id !== undefined) {
+                // Check if this is the user's player
+                const isMe = event.metadata && event.metadata.is_me;
+                const isThinking = event.metadata && event.metadata.is_thinking;
+                const isDebug = event.metadata && event.metadata.is_debug;
+                
+                let playerLabel = `Player ${event.player_id}`;
+                if (isMe) {
+                    playerLabel += ' (me)';
+                }
+                if (isThinking) {
+                    playerLabel = `🧠 ${playerLabel}`;
+                }
+                if (isDebug) {
+                    playerLabel = `🔧 ${playerLabel}`;
+                }
+                
+                header = `${playerLabel} | ${header}`;
+            }
+            
+            if (event.type) {
+                let typeLabel = event.type.toUpperCase();
+                if (event.type === 'debug_message') {
+                    typeLabel = 'DEBUG';
+                } else if (event.type === 'thinking_analysis') {
+                    typeLabel = 'THINKING';
+                }
+                header = `[${typeLabel}] ${header}`;
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">${header}</div>
+                <div class="message-content">${escapeHtml(event.content)}</div>
+            `;
+            
+            return messageDiv;
+        }
+        
+        function handleGameUpdate(update) {
+            const container = document.getElementById('messages-container');
+            
+            // Add new message
+            const messageDiv = createMessageElement(update.data);
+            container.appendChild(messageDiv);
+            
+            // Update stats
+            updateStatsCounters();
+            
+            // Update events panel if it's a system event
+            if (update.type === 'system_event') {
+                updateEventsPanel(update.data);
+            }
+            
+            if (autoScroll) {
+                scrollToBottom();
+            }
+        }
+        
+        function updateEventsPanel(event) {
+            const container = document.getElementById('events-list');
+            
+            // Remove loading message if exists
+            const loading = container.querySelector('.loading');
+            if (loading) {
+                loading.remove();
+            }
+            
+            const eventDiv = document.createElement('div');
+            eventDiv.className = 'event-item';
+            
+            const timestamp = new Date(event.timestamp).toLocaleTimeString();
+            eventDiv.innerHTML = `
+                <div class="event-timestamp">${timestamp}</div>
+                <div>${escapeHtml(event.content)}</div>
+            `;
+            
+            container.appendChild(eventDiv);
+            
+            // Keep only last 50 events
+            while (container.children.length > 50) {
+                container.removeChild(container.firstChild);
+            }
+            
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function updateStats(gameState) {
+            document.getElementById('message-count').textContent = (gameState.messages || []).length;
+            document.getElementById('vote-count').textContent = (gameState.votes || []).length;
+            document.getElementById('event-count').textContent = (gameState.system_events || []).length;
+        }
+        
+        function updateStatsCounters() {
+            const messageCount = document.querySelectorAll('.message-player').length;
+            const voteCount = document.querySelectorAll('.message-vote').length;
+            const eventCount = document.querySelectorAll('.message-system').length;
+            
+            document.getElementById('message-count').textContent = messageCount;
+            document.getElementById('vote-count').textContent = voteCount;
+            document.getElementById('event-count').textContent = eventCount;
+        }
+        
+        function updateGameDuration() {
+            if (gameStartTime) {
+                const now = new Date();
+                const diff = now - gameStartTime;
+                const minutes = Math.floor(diff / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+                document.getElementById('game-duration').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        function toggleAutoScroll() {
+            autoScroll = !autoScroll;
+            const btn = document.getElementById('auto-scroll-btn');
+            btn.textContent = autoScroll ? 'Auto Scroll: ON' : 'Auto Scroll: OFF';
+            btn.className = autoScroll ? 'scroll-button auto-scroll' : 'scroll-button';
+            
+            if (autoScroll) {
+                scrollToBottom();
+            }
+        }
+        
+        function scrollToBottom() {
+            const container = document.getElementById('messages-container');
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Update duration every second
+        setInterval(updateGameDuration, 1000);
+        
+        // Initialize
+        updateConnectionStatus(false);
+    </script>
+</body>
+</html>

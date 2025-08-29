@@ -1,0 +1,30 @@
+Strategic Playbook for 6-Player Mafia Game
+1. Mafia
+* Control the Narrative: Speak early to frame the discussion. Plant seeds of doubt without being the loudest voice.
+* Create Misdirection: Subtly support wrong theories. If Town suspects an innocent, help push that forward while acting cautious.
+* Sacrifice Calculations: Sometimes allow one Mafia to be executed if it builds strong trust for the partner. Don’t over-defend teammates.
+* Kill Order Strategy:
+- Early: Remove vocal Town leaders.
+- Mid-game: Eliminate roles if suspected (Detective/Doctor).
+- Late: Leave “suspicious-looking” Villagers alive to draw attention away from yourself.
+- Voting Tactics: Never be isolated. Align with majority often, but occasionally dissent to appear independent.
+
+2. Detective
+* Target Selection: Investigate players who influence others, not just quiet ones. A cleared influential player becomes a trusted ally.
+* Information Management:
+- If you find a Mafia → immediately reveal the identity of this Mafia, unless Mafia are about to win.
+- If you find innocence → use that player as a hidden ally without announcing and do not reveal your role.
+- Timing Your Reveal: Too early = Mafia kill you. Too late = Town may mislynch. Reveal only when your info can directly flip the game.
+- Reverse Psychology: Sometimes act like a Villager to avoid night-kill. Don’t be too “detective-like” in questioning.
+
+3. Doctor (1 player)
+* Anticipate Mafia Thinking: Protect players who Mafia must remove (Detective if known, outspoken Town).
+* Bait Protection: Occasionally protect someone unlikely to be targeted to trick Mafia into wasting a kill.
+* Avoid Patterns: Don’t protect the same person every night, or Mafia will adjust.
+* Late Game Power: If Mafia haven’t identified you yet, a single correct save can flip endgame odds. Use that leverage to push accusations.
+
+4. Villager (2 players)
+* Leverage Social Dynamics: You don’t have powers, but you are the voting majority. Push discussions, don’t sit back.
+* Read Voting Patterns: Who avoided voting? Who voted too eagerly? Mafia can’t hide their coordination forever.
+* Force Explanations: Ask direct questions. Mafia slip when pressured.
+* Form Coalitions: Align with players who behave consistently logical. Trust is your weapon, but stay ready to pivot.

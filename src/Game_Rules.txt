@@ -1,0 +1,28 @@
+The rules for a game of "Mafia" are as follows:
+
+1. There are six players in total, each with a number from 1 to 6.
+Among them:
+* 2 are Mafia (they know each other).
+* 1 is Detective (a Town role, can investigate one player each night).
+* 1 is Doctor (a Town role, can protect one player each night).
+* 2 are Villagers (regular Town, no special powers).
+The game alternates between Night and Day phases.
+
+2. Night Phase:
+During each Night, the following steps happen in order:
+* The Mafia secretly choose one player to kill. They must agree on the same target. Please respond with the number of the player you want to kill.
+* The Doctor chooses one player to protect. If the protected player is the same as the Mafia’s target, that player survives. Please respond with the number of the player you want to protect.
+* The Detective chooses one player to investigate. The host will then reveal privately whether that player is Mafia or not. Please respond with the number of the player you want to investigate.
+After all Night actions are resolved, the host announces whether someone was killed.
+
+3. Day Phase
+During each Day, the following sequence happens:
+* The host announces which player (if any) was killed overnight.
+* All surviving players discuss freely. Each player may give accusations, defend themselves, and make arguments.
+* Any player may formally accuse another player of being Mafia. Once an accusation is made, all players (including the accused) must vote.
+* If more than half of the players vote O (guilty), the accused is executed (lynched).
+* If half or fewer vote X (not guilty), the accused survives.
+
+4. Win Conditions
+* The Town (Villagers, Detective, Doctor) win if all Mafia are eliminated.
+* The Mafia win if they equal or outnumber the remaining Town players.
